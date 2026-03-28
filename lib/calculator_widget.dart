@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import 'calculator.dart';
 
 /// Два поля вводу та кнопка «Додати» — для widget-тестів (завдання 4).
+/// [locale] — 'uk' (за замовчуванням, як у тестах) або 'en' для демо.
 class CalculatorWidget extends StatefulWidget {
-  const CalculatorWidget({super.key});
+  const CalculatorWidget({super.key, this.locale = 'uk'});
+
+  final String locale;
 
   @override
   State<CalculatorWidget> createState() => _CalculatorWidgetState();
@@ -16,6 +19,8 @@ class _CalculatorWidgetState extends State<CalculatorWidget> {
   final _calculator = Calculator();
 
   String? _result;
+
+  bool get _en => widget.locale == 'en';
 
   @override
   void dispose() {
@@ -38,6 +43,8 @@ class _CalculatorWidgetState extends State<CalculatorWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final addLabel = _en ? 'Add' : 'Додати';
+    final resultPrefix = _en ? 'Result: ' : 'Результат: ';
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -46,24 +53,28 @@ class _CalculatorWidgetState extends State<CalculatorWidget> {
           key: const Key('calc_first'),
           controller: _firstController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Перше число'),
+          decoration: InputDecoration(
+            labelText: _en ? 'First number' : 'Перше число',
+          ),
         ),
         const SizedBox(height: 8),
         TextField(
           key: const Key('calc_second'),
           controller: _secondController,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(labelText: 'Друге число'),
+          decoration: InputDecoration(
+            labelText: _en ? 'Second number' : 'Друге число',
+          ),
         ),
         const SizedBox(height: 12),
         ElevatedButton(
           onPressed: _onAdd,
-          child: const Text('Додати'),
+          child: Text(addLabel),
         ),
         if (_result != null) ...[
           const SizedBox(height: 12),
           Text(
-            'Результат: $_result',
+            '$resultPrefix$_result',
             key: const Key('calc_result'),
           ),
         ],
