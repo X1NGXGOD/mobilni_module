@@ -22,11 +22,17 @@ class PostApiClient {
   final http.Client _client;
   final String _baseUrl;
 
+  /// Деякі CDN повертають 403 без «людського» User-Agent.
+  static const _baseHeaders = {
+    'Accept': 'application/json',
+    'User-Agent': 'ModularControl/1.0 (Flutter)',
+  };
+
   Uri _uri(String path) => Uri.parse('$_baseUrl$path');
 
   Future<List<Map<String, dynamic>>> getPosts() async {
     try {
-      final response = await _client.get(_uri('/posts'));
+      final response = await _client.get(_uri('/posts'), headers: _baseHeaders);
       if (response.statusCode != 200) {
         throw ApiException('Не вдалося завантажити пости', response.statusCode);
       }
@@ -46,7 +52,7 @@ class PostApiClient {
 
   Future<Map<String, dynamic>> getPostById(int id) async {
     try {
-      final response = await _client.get(_uri('/posts/$id'));
+      final response = await _client.get(_uri('/posts/$id'), headers: _baseHeaders);
       if (response.statusCode != 200) {
         throw ApiException('Пост не знайдено', response.statusCode);
       }
@@ -66,7 +72,10 @@ class PostApiClient {
     try {
       final response = await _client.post(
         _uri('/posts'),
-        headers: {'Content-Type': 'application/json; charset=UTF-8'},
+        headers: {
+          ..._baseHeaders,
+          'Content-Type': 'application/json; charset=UTF-8',
+        },
         body: jsonEncode({'title': title, 'body': body, 'userId': userId}),
       );
       if (response.statusCode != 200 && response.statusCode != 201) {
@@ -87,7 +96,7 @@ class PostApiClient {
   /// [true], якщо сервер повернув 200 OK.
   Future<bool> deletePost(int id) async {
     try {
-      final response = await _client.delete(_uri('/posts/$id'));
+      final response = await _client.delete(_uri('/posts/$id'), headers: _baseHeaders);
       return response.statusCode == 200;
     } on ApiException {
       rethrow;
